@@ -311,10 +311,13 @@
     $('repos').hidden = true; $('carte').hidden = false;
     lancerEtape(e);
   }
-  function lancerEtape(e) {
+  /* entrainement = repasser librement la même étape (le cahier d'écriture) : rien n'est noté,
+     et quand on a fini, la pédagogie reprend là où elle en était (etat.suite). */
+  function lancerEtape(e, entrainement) {
     const d = PAR[etat.c];
     scrollTo(0, 0);
-    Object.assign(etat, { etape: e, debut: Date.now(), erreurs: 0, parTrait: [], diags: [], indices: 0, ordreMontre: false, fini: false, traitCourant: 0 });
+    Object.assign(etat, { etape: e, debut: Date.now(), erreurs: 0, parTrait: [], diags: [], indices: 0, ordreMontre: false, fini: false, traitCourant: 0, entrainement: !!entrainement });
+    $('btnReessayer').hidden = true;
     $('bilan').hidden = true;
     majEtapes(e); majCompteurs();
     $('sens').textContent = e >= 2 ? (d.sens || '—').split(d.c).join('＿') : (d.sens || '—');  // « dans 手机 » ne doit pas donner la réponse
@@ -325,7 +328,7 @@
     $('btnMot').onclick = () => ma ? jouer(ma.vo, ma.zh, 1, 'mot') : jouer('', d.c, 1, 'mot');
     $('btnMot').textContent = ma && ma.zh !== d.c ? ma.zh.split(d.c).join('＿') : 'Écouter';
     afficherMots(d, e === 1); afficherContexte(e === 1);
-    $('retour').className = 'retour'; $('retour').textContent = CONSIGNES[e];
+    $('retour').className = 'retour'; $('retour').textContent = (entrainement ? 'Entraînement libre (non noté). ' : '') + CONSIGNES[e];
     $('btnSuite').hidden = true; $('histoire').hidden = true; $('aides').hidden = false;
     $('btnHistoire').hidden = false; $('btnHistoire').setAttribute('aria-pressed', 'false');
     $('btnHistoire').textContent = aHistoire(d) ? 'Histoire et mnémo' : 'Histoire et mnémo (vide)';
@@ -346,6 +349,7 @@
   function finTrace() {
     if (etat.fini) return; etat.fini = true;
     const d = PAR[etat.c], e = etat.etape;
+    if (etat.entrainement) return finEntrainement(d, e);
     const aide = e === 3 && (etat.indices > 0 || etat.ordreMontre);
     const nbT = traceur.w._character ? traceur.w._character.strokes.length : 0;
     const r = moteur.noter(etat.c, e, etat.erreurs, aide, { nbTraits: nbT, traitsKO: etat.parTrait.filter(Boolean).length, grave: etat.ordreMontre });
@@ -388,8 +392,32 @@
         b.textContent = 'Suite →'; b.onclick = () => suivante();
       }
     }
+    etat.suite = { texte: b.textContent, action: b.onclick, message: m.textContent, classe: m.className };
+    $('btnReessayer').hidden = false; $('btnReessayer').textContent = '↻ Réessayer';
     b.focus({ preventScroll: true });
   }
+  function finEntrainement(d, e) {
+    etat.reps = (etat.reps || 0) + 1;
+    const nbT = traceur.w._character ? traceur.w._character.strokes.length : '';
+    journal.ajouter({
+      evenement: 'trace', mode: 'entrainement', caractere: etat.c, etape: e, type_carte: etat.type, nb_traits: nbT, erreurs: etat.erreurs,
+      erreurs_par_trait: Array.from({ length: nbT || etat.parTrait.length }, (_, i) => etat.parTrait[i] || 0).join('-'),
+      indices: etat.indices, ordre_montre: etat.ordreMontre, duree_ms: Date.now() - etat.debut, resultat: etat.erreurs === 0 ? 'parfait' : 'erreurs',
+      detail: 'repetition ' + etat.reps, pinyin_visible: R.pinyin, tolerance: R.tolerance, saisie, ecran: innerWidth + 'x' + innerHeight, diagnostics: codesDiag(etat.diags),
+    });
+    bilan($('bilan'), etat.c, etat.diags);
+    $('sens').textContent = d.sens || '—';
+    afficherMots(d, true); afficherContexte(true); majPinyin();
+    $('aides').hidden = true;
+    const m = $('retour'), b = $('btnSuite'), s = etat.suite;
+    m.className = 'retour ' + (etat.erreurs === 0 ? 'ok' : 'moyen');
+    m.textContent = 'Entraînement n° ' + etat.reps + ' : ' + (etat.erreurs === 0 ? 'sans erreur. ' : etat.erreurs + (etat.erreurs > 1 ? ' erreurs. ' : ' erreur. ')) + 'Réessaie autant que tu veux, puis continue avec « ' + (s ? s.texte : 'Suite →') + ' ».';
+    b.hidden = false;
+    if (s) { b.textContent = s.texte; b.onclick = s.action; } else { b.textContent = 'Suite →'; b.onclick = () => suivante(); }
+    $('btnReessayer').hidden = false; $('btnReessayer').textContent = '↻ Réessayer (' + etat.reps + ')';
+    b.focus({ preventScroll: true });
+  }
+  $('btnReessayer').onclick = () => { if (etat) lancerEtape(etat.etape, true); };
   const aHistoire = d => !!(d.histoire || d.mnemo || d.noteProf || (d.analyses && d.analyses.length));
   const ETIQUETTES = { brouillon: 'brouillon à vérifier par Nuwa', 'validé': 'vérifiée par Nuwa', 'corrigé': 'corrigée par Nuwa', import: 'importée' };
   /* masque = pendant l'étape « de mémoire » : on n'affiche pas le caractère lui-même (sinon la réponse est donnée) */
@@ -457,6 +485,7 @@
     etat.traitCourant = 0; traceur.w.cancelQuiz(); traceur.quiz();
   };
   $('btnPasser').onclick = () => {
+    if (etat && etat.entrainement && etat.suite) { traceur.w.cancelQuiz(); return etat.suite.action(); }
     journal.ajouter({ evenement: 'passer', mode: 'revision', caractere: etat ? etat.c : '', etape: etat ? etat.etape : '' });
     suivante();
   };
@@ -906,7 +935,7 @@
     clearTimeout(minuteur);
     minuteur = setTimeout(() => {
       if (Math.abs(innerWidth - dernierLarg) < 60) return; dernierLarg = innerWidth;
-      if (vueActive === 'reviser' && etat && !etat.fini) { const e = etat.erreurs, p = etat.parTrait, i = etat.indices, o = etat.ordreMontre, d = etat.debut; lancerEtape(etat.etape); Object.assign(etat, { erreurs: e, parTrait: p, indices: i, ordreMontre: o, debut: d }); }
+      if (vueActive === 'reviser' && etat && !etat.fini) { const e = etat.erreurs, p = etat.parTrait, i = etat.indices, o = etat.ordreMontre, d = etat.debut; lancerEtape(etat.etape, etat.entrainement); Object.assign(etat, { erreurs: e, parTrait: p, indices: i, ordreMontre: o, debut: d }); }
       if (vueActive === 'dictee' && dic && dic.i < dic.it.cibles.length) ecrireCible();
     }, 250);
   });

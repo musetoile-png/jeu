@@ -1,4 +1,4 @@
-# Atelier d'écriture — module de 千里 Mille li (v0.8, 21 novembre 2026)
+# Atelier d'écriture — module de 千里 Mille li (v0.9, 28 novembre 2026)
 
 En ligne : https://musetoile-png.github.io/jeu/atelier-ecriture/ (téléphone, tablette, ordinateur ; doigt, stylet ou souris).
 
@@ -8,6 +8,11 @@ En ligne : https://musetoile-png.github.io/jeu/atelier-ecriture/ (téléphone, t
 3. **Dictée** : on entend un mot (ou une phrase du jeu) avec la voix ElevenLabs, on écrit les caractères. Les caractères déjà appris viennent en premier.
 4. **Carnet** : les caractères du paquet, de l'encre pâle (jamais écrit) à l'encre noire (maîtrisé : 3 réussites et 3 contextes). Choix du paquet (HSK 1, 2, 3, autres, ajoutés), réglages (tolérance, nouveaux par jour, épaisseur du trait), import Excel.
 5. **Journal** : un événement par geste (tracé, écoute, indice, ordre montré, pinyin…), avec erreurs par trait, durée, contexte déjà vu ou nouveau, doigt/stylet/souris. Export CSV (séparateur `;`, s'ouvre dans Excel) ou JSON, avec un pseudonyme d'élève.
+
+## Réessayer : le cahier d'écriture (v0.9, retour de Manu du 28 novembre)
+- Ce qui fait mémoriser, c'est de répéter le geste, comme dans un cahier d'écriture. À chaque étape (calque, guidé, de mémoire), un bouton **↻ Réessayer** permet de repasser le caractère autant de fois qu'on veut.
+- Pendant le tracé, « ↻ Réessayer » remet le tracé à zéro (la note de cet essai compte toujours les erreurs déjà faites, pour ne pas fausser la répétition espacée).
+- Une fois l'étape finie, « ↻ Réessayer (n) » lance un **entraînement libre, non noté** : la répétition espacée n'en tient pas compte, le journal l'enregistre avec `mode = entrainement` et `detail = repetition n`. Le bouton principal garde la suite prévue par la pédagogie (« Étape 2 : guidé → », « Suite → »…) : on reprend là où on en était. « Passer » pendant un entraînement fait aussi reprendre la suite prévue.
 
 ## Ordre de présentation des caractères (v0.8)
 - Paquets du jeu (HSK 1, 2, 3, autres) : l'ordre où le jeu enseigne les caractères.
