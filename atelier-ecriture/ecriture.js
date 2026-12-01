@@ -192,7 +192,7 @@
     $('pinyin').classList.toggle('cache', !R.pinyin && !(etat && etat.fini));
   }
   $('btnPinyin').onclick = () => {
-    R.pinyin = !R.pinyin; sauverR(); majPinyin();
+    R.pinyin = !R.pinyin; sauverR(); majPinyin(); if (flash) flash.rafraichir();
     journal.ajouter({ evenement: 'pinyin', mode: vueActive, caractere: (etat && etat.c) || '', pinyin_visible: R.pinyin });
   };
 
@@ -421,17 +421,14 @@
   const aHistoire = d => !!(d.histoire || d.mnemo || d.noteProf || (d.analyses && d.analyses.length));
   const ETIQUETTES = { brouillon: 'brouillon à vérifier par Nuwa', 'validé': 'vérifiée par Nuwa', 'corrigé': 'corrigée par Nuwa', import: 'importée' };
   /* masque = pendant l'étape « de mémoire » : on n'affiche pas le caractère lui-même (sinon la réponse est donnée) */
-  function afficherHistoire(d, masque) {
-    if (!aHistoire(d)) {
-      $('histoire').innerHTML = `${masque ? '' : '<div class="grand">' + d.c + '</div>'}<span class="aide">Pas encore d'histoire ni de moyen mnémotechnique pour ce caractère. On peut en ajouter par un fichier Excel (Carnet → Importer).</span>`;
-      $('histoire').hidden = false; return;
-    }
+  function htmlHistoire(d, masque) {
+    if (!aHistoire(d)) return `${masque ? '' : '<div class="grand">' + d.c + '</div>'}<span class="aide">Pas encore d'histoire ni de moyen mnémotechnique pour ce caractère. On peut en ajouter par un fichier Excel (Carnet → Importer).</span>`;
     const m = t => masque ? t.split(d.c).join('＿') : t;
     const cours = (d.analyses || []).slice(0, 3).map(a => `<div class="cours"><b>Analyse du cours</b>${a.mot !== d.c ? ' (dans ' + m(a.mot) + ')' : ''} : ${m(a.texte)}<span class="source">${a.paquet}</span></div>`).join('');
     const etiq = d.statut && (d.histoire || d.mnemo) ? `<span class="statut statut-${d.statut === 'brouillon' ? 'b' : 'v'}">${ETIQUETTES[d.statut] || d.statut}</span>` : '';
-    $('histoire').innerHTML = `${masque ? '' : '<div class="grand">' + d.c + '</div>'}${cours}${d.histoire ? '<b>Histoire :</b> ' + m(d.histoire) + '<br>' : ''}${d.mnemo ? '<b>Pour s\'en souvenir :</b> ' + m(d.mnemo) + '<br>' : ''}${d.noteProf ? '<b>Note du cours :</b> ' + m(d.noteProf) + '<br>' : ''}${etiq}`;
-    $('histoire').hidden = false;
+    return `${masque ? '' : '<div class="grand">' + d.c + '</div>'}${cours}${d.histoire ? '<b>Histoire :</b> ' + m(d.histoire) + '<br>' : ''}${d.mnemo ? '<b>Pour s\'en souvenir :</b> ' + m(d.mnemo) + '<br>' : ''}${d.noteProf ? '<b>Note du cours :</b> ' + m(d.noteProf) + '<br>' : ''}${etiq}`;
   }
+  function afficherHistoire(d, masque) { $('histoire').innerHTML = htmlHistoire(d, masque); $('histoire').hidden = false; }
   $('btnHistoire').onclick = () => {
     if (!etat) return;
     const d = PAR[etat.c];
@@ -916,11 +913,16 @@
   $('eleve').oninput = e => { R.eleve = e.target.value.trim(); sauverR(); };
 
   // ---------- navigation ----------
-  let vueActive = 'reviser';
+  let vueActive = 'accueil', flash = null;
   function montrerVue(v, sansRelance) {
+    if (!$('vue-' + v)) v = 'accueil';
     vueActive = v;
     document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.vue === v)));
-    ['reviser', 'dictee', 'carnet', 'journal'].forEach(x => { $('vue-' + x).hidden = x !== v; });
+    ['accueil', 'cartes', 'reviser', 'dictee', 'carnet', 'journal'].forEach(x => { $('vue-' + x).hidden = x !== v; });
+    $('btnPinyin').hidden = v === 'accueil';
+    if (v === 'accueil') majAccueil();
+    if (v === 'cartes' && flash) flash.ouvrir();
+    try { history.replaceState(null, '', v === 'accueil' ? location.pathname : '?mode=' + ({ reviser: 'ecriture', cartes: 'flashcards' }[v] || v)); } catch (e) { /* page locale */ }
     if (v === 'carnet') majCarnet();
     if (v === 'journal') majJournal();
     if (v === 'dictee' && !dic) nouvelleDictee(false);
@@ -940,7 +942,29 @@
     }, 250);
   });
 
+  // ---------- accueil et flashcards ----------
+  function majAccueil() {
+    const l = liste(), S = moteur.etat(), t = Date.now();
+    const dues = l.filter(c => S[c] && S[c].vu && S[c].etape === 3 && S[c].due <= t).length;
+    const nv = Math.max(0, R.parJour - moteur.nouveauxDuJour());
+    $('etatEcrire').textContent = (dues ? dues + ' à réviser · ' : '') + nv + ' nouveaux';
+    if (flash) { const n = flash.resume(), tot = n.revisions + n.apprentissage; $('etatCartes').textContent = (tot ? tot + ' à revoir · ' : '') + n.nouvelles + ' nouvelles'; }
+  }
+  $('choixEcrire').onclick = () => montrerVue('reviser');
+  $('choixCartes').onclick = () => montrerVue('cartes');
+  document.querySelector('header h1').onclick = () => montrerVue('accueil');
+  flash = Flashcards.installer({
+    R, stock, sauverR, journal, jouer, htmlHistoire, liste, montrerVue,
+    get PAR() { return PAR; }, vueActive: () => vueActive,
+    ecrire(c) {
+      montrerVue('reviser', true);
+      const neuf = moteur.estNouveau(c);
+      ouvrir(c, neuf ? 'nouveau' : 'revision', neuf ? 1 : 3);
+    },
+  });
+
   majReglages();
-  suivante();
-  window.__atelier = { moteur, journal, get PAR() { return PAR; }, liste, construirePaquet: () => construirePaquet(), etat: () => etat, dic: () => dic, R }; // pour les tests
+  const mode = new URLSearchParams(location.search).get('mode');
+  montrerVue({ ecriture: 'reviser', flashcards: 'cartes', cartes: 'cartes', dictee: 'dictee', carnet: 'carnet', journal: 'journal' }[mode] || 'accueil');
+  window.__atelier = { moteur, journal, get PAR() { return PAR; }, liste, construirePaquet: () => construirePaquet(), etat: () => etat, dic: () => dic, R, flash: () => flash }; // pour les tests
 })();

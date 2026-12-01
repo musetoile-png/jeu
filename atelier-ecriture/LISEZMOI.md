@@ -9,6 +9,15 @@ En ligne : https://musetoile-png.github.io/jeu/atelier-ecriture/ (téléphone, t
 4. **Carnet** : les caractères du paquet, de l'encre pâle (jamais écrit) à l'encre noire (maîtrisé : 3 réussites et 3 contextes). Choix du paquet (HSK 1, 2, 3, autres, ajoutés), réglages (tolérance, nouveaux par jour, épaisseur du trait), import Excel.
 5. **Journal** : un événement par geste (tracé, écoute, indice, ordre montré, pinyin…), avec erreurs par trait, durée, contexte déjà vu ou nouveau, doigt/stylet/souris. Export CSV (séparateur `;`, s'ouvre dans Excel) ou JSON, avec un pseudonyme d'élève.
 
+## Accueil et flashcards (v1.0, demande de Manu du 1er décembre)
+- **Accueil** : à l'ouverture, deux grands choix, « 写 Écrire les caractères » et « 卡 Flashcards », avec ce qui attend aujourd'hui. Le titre ramène à l'accueil. Liens directs : `?mode=ecriture`, `?mode=flashcards` (aussi `dictee`, `carnet`, `journal`).
+- **Flashcards** (`flashcards.js`, onglet « Cartes ») : même paquet que l'écriture (Carnet, ordre du cours), mais **répétition espacée à part** (`flash_srs_v1`) : reconnaître et écrire sont deux voies distinctes. Chaque sens de carte a la sienne.
+  - Sens : **字 → sens**, **sens → 字**, **Écouter → 字** ; cartes de **caractères** ou de **mots** (护照, 欢迎…).
+  - On touche la carte ou « Voir la réponse » ; verso : pinyin, sens, voix (normale, plus lente), mots, une phrase du jeu ou du cours, « Histoire et mnémo », « Écrire ce caractère » (ouvre la grille d'écriture sur lui).
+  - Réponses **À revoir / Difficile / Bien / Facile**, le délai affiché sur chaque bouton (1 min, 6 min, 10 min, 4 j pour une nouvelle carte ; ensuite × facilité, à la manière d'Anki). Nouvelles et révisions mélangées, « nouvelles par jour » réglable (5 à 40, par sens et par sorte de carte).
+  - Clavier : espace pour retourner, 1 à 4 pour répondre.
+  - Journal : `evenement = flashcard`, `mode = flash_lire | flash_retrouver | flash_ecouter`, résultat, durée, prochain intervalle.
+
 ## Réessayer : le cahier d'écriture (v0.9, retour de Manu du 28 novembre)
 - Ce qui fait mémoriser, c'est de répéter le geste, comme dans un cahier d'écriture. À chaque étape (calque, guidé, de mémoire), un bouton **↻ Réessayer** permet de repasser le caractère autant de fois qu'on veut.
 - Pendant le tracé, « ↻ Réessayer » remet le tracé à zéro (la note de cet essai compte toujours les erreurs déjà faites, pour ne pas fausser la répétition espacée).
@@ -54,6 +63,7 @@ Carnet → « Choisir un fichier » → le `.apkg` exporté d'Anki. Tout se pass
 
 ## Fichiers
 - `index.html` + `ecriture.js` : la page.
+- `flashcards.js` : flashcards (moteur de révision sans DOM + interface), répétition espacée à part (`flash_srs_v1`).
 - `moteur-ecriture.js` : répétition espacée de l'écriture + journal, sans DOM — à réutiliser tel quel dans le jeu (le « pinceau »).
 - `donnees/caracteres.js` : **généré** par `sources/construire.py` à partir de `src/content/languages/zh/lexicon.json` et des scènes des paquets (phrases justes seulement, avec traduction et voix). Relancer le script après chaque ajout au lexique.
 - `traits/` : données de traits Make Me a Hanzi (caractères du jeu + HSK 1 à 3 de 2021 : 940 fichiers, 3,8 Mo), **non modifiées**, avec `ARPHICPL.TXT`. Les autres caractères se chargent depuis jsDelivr (connexion nécessaire).

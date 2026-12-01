@@ -28,7 +28,7 @@ h1 .han { font-family: var(--police-han); color: var(--cinabre); margin-right: 6
 h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--encre-douce); margin: 0 0 8px; font-weight: 600; }
 
 /* Onglets : quatre gros boutons, toujours au même endroit */
-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 nav button { font: inherit; font-size: .95rem; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--trait);
   background: var(--feuille); color: var(--encre); cursor: pointer; min-height: 44px; }
 nav button[aria-selected="true"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
@@ -138,6 +138,43 @@ footer { font-size: .8rem; color: var(--encre-douce); text-align: center; margin
 footer a { color: inherit; }
 .ligne-paquet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--trait); }
 .ligne-paquet span { font-weight: 600; flex: 1 1 200px; }
+
+/* ===== Accueil : choisir écriture ou cartes ===== */
+.accueil { display: grid; gap: 14px; }
+.accueil h2 { text-align: center; font-weight: 600; margin: 6px 0 0; }
+.choix { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px; text-align: left; width: 100%;
+  font: inherit; padding: 18px; border-radius: 18px; border: 2px solid var(--trait); background: var(--feuille); cursor: pointer; color: var(--encre); }
+.choix:active { transform: translateY(1px); }
+.choix .sym { grid-row: span 2; font-family: var(--police-han); font-size: 3.2rem; line-height: 1; color: var(--cinabre); }
+.choix .titre { font-size: 1.3rem; font-weight: 600; }
+.choix .quoi { color: var(--encre-douce); font-size: .95rem; }
+.choix.ecrire { border-color: var(--cinabre); }
+.choix.cartes { border-color: var(--jade); }
+.choix.cartes .sym { color: var(--jade); }
+.choix .etat { grid-column: 2; font-size: .88rem; color: var(--jade); font-weight: 600; }
+h1 { cursor: pointer; }
+
+/* ===== Flashcards ===== */
+.fc-compteurs { display: flex; justify-content: center; gap: 4px 14px; flex-wrap: wrap; font-size: .85rem; color: var(--encre-douce); }
+.fc-compteurs b { font-weight: 700; }
+.fc-n b { color: #2b62b0; } .fc-a b { color: var(--cinabre); } .fc-r b { color: var(--jade); }
+.fcarte { min-height: 300px; justify-content: flex-start; }
+.f-recto { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; padding: 8px 0; }
+.f-etiquette { font-size: .8rem; color: var(--encre-douce); text-transform: uppercase; letter-spacing: .05em; }
+.f-zh { font-family: var(--police-han); font-size: 5.2rem; line-height: 1.1; text-align: center; }
+.f-fr { font-size: 1.35rem; font-weight: 600; text-align: center; line-height: 1.3; }
+.f-py { font-size: 1.5rem; color: var(--cinabre); text-align: center; }
+.f-verso { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; border-top: 2px dashed var(--trait); padding-top: 10px; }
+.f-verso .mots .vise, .f-verso .contexte .vise { color: var(--cinabre); }
+.f-notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+.f-notes button { font: inherit; font-weight: 600; min-height: 58px; border-radius: 12px; border: 2px solid; background: #fff; cursor: pointer; padding: 4px 2px; line-height: 1.15; }
+.f-notes small { display: block; font-weight: 400; font-size: .78rem; opacity: .85; }
+#fNote0 { border-color: var(--cinabre); color: var(--cinabre); }
+#fNote1 { border-color: var(--ocre); color: var(--ocre); }
+#fNote2 { border-color: var(--jade); color: var(--jade); }
+#fNote3 { border-color: #2b62b0; color: #2b62b0; }
+.f-reglages { display: grid; gap: 8px; }
+.f-reglages .segments button { min-height: 40px; padding: 6px 12px; }
 </style>
 </head>
 <body>
@@ -148,14 +185,66 @@ footer a { color: inherit; }
   </header>
 
   <nav role="tablist">
-    <button role="tab" data-vue="reviser" aria-selected="true">Réviser</button>
+    <button role="tab" data-vue="reviser" aria-selected="false">Écrire</button>
+    <button role="tab" data-vue="cartes" aria-selected="false">Cartes</button>
     <button role="tab" data-vue="dictee" aria-selected="false">Dictée</button>
     <button role="tab" data-vue="carnet" aria-selected="false">Carnet</button>
     <button role="tab" data-vue="journal" aria-selected="false">Journal</button>
   </nav>
 
+  <!-- ===== Accueil ===== -->
+  <section class="vue accueil" id="vue-accueil">
+    <h2>Que veux-tu réviser&nbsp;?</h2>
+    <button class="choix ecrire" id="choixEcrire" type="button">
+      <span class="sym">写</span><span class="titre">Écrire les caractères</span>
+      <span class="quoi">Au doigt ou au stylet : calque, guidé, puis de mémoire.</span>
+      <span class="etat" id="etatEcrire"></span>
+    </button>
+    <button class="choix cartes" id="choixCartes" type="button">
+      <span class="sym">卡</span><span class="titre">Flashcards</span>
+      <span class="quoi">Reconnaître : on voit la carte, on retourne, on dit si on savait.</span>
+      <span class="etat" id="etatCartes"></span>
+    </button>
+    <p class="aide" style="text-align:center">Les deux révisions utilisent le même paquet (Carnet) mais se suivent à part : reconnaître un caractère et savoir l'écrire, ce n'est pas pareil.</p>
+  </section>
+
+  <!-- ===== Flashcards ===== -->
+  <section class="vue" id="vue-cartes" hidden>
+    <div class="fc-compteurs" id="fCompteurs"></div>
+    <div class="feuille carte fcarte" id="fCarte">
+      <div class="f-recto" id="fRecto"></div>
+      <button class="btn principal" id="fVoir" type="button">Voir la réponse</button>
+      <div class="f-verso" id="fVerso" hidden></div>
+      <div class="f-notes" id="fNotes" hidden>
+        <button id="fNote0" type="button">À revoir<small></small></button>
+        <button id="fNote1" type="button">Difficile<small></small></button>
+        <button id="fNote2" type="button">Bien<small></small></button>
+        <button id="fNote3" type="button">Facile<small></small></button>
+      </div>
+    </div>
+    <div class="feuille" id="fRepos" hidden></div>
+    <details class="feuille f-reglages">
+      <summary>Réglages des cartes</summary>
+      <div class="segments" id="fSens" aria-label="Sens de la carte">
+        <button type="button" data-v="lire">字 → sens</button>
+        <button type="button" data-v="retrouver">sens → 字</button>
+        <button type="button" data-v="ecouter">Écouter → 字</button>
+      </div>
+      <div class="segments" id="fType" aria-label="Cartes">
+        <button type="button" data-v="car">Caractères</button>
+        <button type="button" data-v="mot">Mots</button>
+      </div>
+      <div class="segments" id="fParJour" aria-label="Nouvelles cartes par jour">
+        <span class="aide">Nouvelles par jour :</span>
+        <button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button><button type="button" data-v="40">40</button>
+      </div>
+      <button class="btn discret petit" id="fSon" type="button" aria-pressed="true">Son automatique : oui</button>
+      <p class="aide">Le paquet se choisit dans le Carnet (niveaux HSK, cours importés). Clavier : espace pour retourner, 1 à 4 pour répondre. Chaque sens a sa propre révision.</p>
+    </details>
+  </section>
+
   <!-- ===== Réviser ===== -->
-  <section class="vue" id="vue-reviser">
+  <section class="vue" id="vue-reviser" hidden>
     <div class="compteurs" id="compteurs"></div>
     <div class="feuille carte" id="carte">
       <div class="etapes" id="etapes" style="width:100%">
@@ -267,7 +356,7 @@ footer a { color: inherit; }
     </div>
   </section>
 
-  <footer>千里 Mille li · Atelier d'écriture v0.9 · tracé : <a href="https://github.com/chanind/hanzi-writer">Hanzi Writer</a> (MIT) · import Anki : sql.js, fflate, fzstd (MIT) · données de traits : Make Me a Hanzi, <a href="traits/ARPHICPL.TXT">licence Arphic</a></footer>
+  <footer>千里 Mille li · Atelier d'écriture v1.0 · tracé : <a href="https://github.com/chanind/hanzi-writer">Hanzi Writer</a> (MIT) · import Anki : sql.js, fflate, fzstd (MIT) · données de traits : Make Me a Hanzi, <a href="traits/ARPHICPL.TXT">licence Arphic</a></footer>
 </div>
 
 <script src="lib/hanzi-writer.min.js"></script>
@@ -277,6 +366,7 @@ footer a { color: inherit; }
 <script src="diagnostic-traits.js"></script>
 <script src="import-anki.js"></script>
 <script src="import-word.js"></script>
+<script src="flashcards.js"></script>
 <script src="ecriture.js"></script>
 </body>
 </html>
