@@ -143,6 +143,8 @@
       document.querySelectorAll('#fSens button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === R.flashSens)));
       document.querySelectorAll('#fParJour button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === R.flashParJour)));
       $('fSon').setAttribute('aria-pressed', String(R.flashSon));
+      $('fPinyin').setAttribute('aria-pressed', String(R.pinyin));
+      $('fPinyin').textContent = R.pinyin ? 'Pinyin : affiché' : 'Pinyin : masqué';
       $('fSon').textContent = R.flashSon ? 'Son automatique : oui' : 'Son automatique : non';
     }
 
@@ -186,8 +188,8 @@
     function ecouter(vitesse) {
       const k = courante.k; api.jouer(k.vo, k.zh, vitesse || 1, 'flash');
     }
-    function reveler() {
-      if (!courante || courante.revelee) return;
+    function reveler(sansSon) {
+      if (!courante || (courante.revelee && !sansSon)) return;
       courante.revelee = true;
       const k = courante.k, d = api.PAR[k.car] || {}, x = courante.ctx;
       const surligne = s => esc(s).split(esc(k.zh)).join('<span class="vise">' + esc(k.zh) + '</span>');
@@ -195,13 +197,13 @@
         .map(m => `<span class="hz">${surligne(m.zh)}</span> ${esc(m.fr)}`).join(' · ');
       $('fVerso').innerHTML = `
         ${R.flashSens !== 'lire' ? '<div class="f-zh">' + esc(k.zh) + '</div>' : ''}
-        <div class="f-py">${esc(k.py || '')}</div>
+        ${k.py ? (R.pinyin ? '<div class="f-py">' + esc(k.py) + '</div>' : '<button class="btn discret petit" id="fVoirPy" type="button">Voir le pinyin</button>') : ''}
         <div class="f-fr">${esc(k.fr)}</div>
         <div class="boutons"><button class="btn son discret petit" id="fEcouter" type="button">Écouter</button>
           <button class="btn discret petit" id="fLent" type="button">Plus lent</button></div>
         ${mots ? '<div class="mots">' + mots + '</div>' : ''}
         ${x ? `<div class="contexte"><div class="zh">${surligne(x.zh)}</div>${x.fr ? '<div class="fr">' + esc(x.fr) + '</div>' : ''}
-          <div class="boutons"><button class="btn son discret petit" id="fPhrase" type="button">Phrase</button></div></div>` : ''}
+          <div class="boutons"><button class="btn son discret petit" id="fPhrase" type="button">${x.vo ? 'Phrase' : 'Phrase (voix du téléphone)'}</button></div></div>` : ''}
         <div class="boutons">
           ${R.flashType === 'car' ? '<button class="btn petit" id="fHistoire" type="button">Histoire et mnémo</button>' : ''}
           <button class="btn petit" id="fEcrire" type="button">Écrire ${R.flashType === 'car' ? 'ce caractère' : esc(k.car)}</button>
@@ -209,6 +211,7 @@
         <div class="histoire" id="fHistoireBloc" hidden></div>`;
       $('fVerso').hidden = false; $('fVoir').hidden = true; $('fNotes').hidden = false;
       $('fEcouter').onclick = () => ecouter(); $('fLent').onclick = () => ecouter(0.72);
+      if ($('fVoirPy')) $('fVoirPy').onclick = () => { $('fVoirPy').outerHTML = '<div class="f-py">' + esc(k.py) + '</div>'; api.journal.ajouter({ evenement: 'pinyin_carte', mode: 'flash', caractere: k.zh }); };
       if ($('fPhrase')) $('fPhrase').onclick = () => api.jouer(x.vo, x.zh, 1, 'flash_phrase');
       if ($('fHistoire')) $('fHistoire').onclick = () => {
         const b = $('fHistoireBloc'); if (!b.hidden) { b.hidden = true; return; }
@@ -218,7 +221,7 @@
       $('fEcrire').onclick = () => { api.journal.ajouter({ evenement: 'flash_vers_ecriture', caractere: k.car }); api.ecrire(k.car); };
       // le délai que donnera chaque réponse
       [0, 1, 2, 3].forEach(n => { $('fNote' + n).querySelector('small').textContent = duree(moteur.delai(k.id, n)); });
-      if (R.flashSon && R.flashSens !== 'ecouter') ecouter();
+      if (R.flashSon && R.flashSens !== 'ecouter' && !sansSon) ecouter();
       $('fNote2').focus({ preventScroll: true });
     }
     function noter(n) {
@@ -237,8 +240,10 @@
     document.querySelectorAll('#fSens button').forEach(b => b.onclick = () => { R.flashSens = b.dataset.v; api.sauverR(); segments(); courante = null; suivante(); });
     document.querySelectorAll('#fParJour button').forEach(b => b.onclick = () => { R.flashParJour = +b.dataset.v; api.sauverR(); segments(); majCompteurs(); if (!courante) suivante(); });
     $('fSon').onclick = () => { R.flashSon = !R.flashSon; api.sauverR(); segments(); };
-    $('fVoir').onclick = reveler;
+    $('fVoir').onclick = () => reveler();
     $('fRecto').onclick = e => { if (e.target.closest('button')) return; reveler(); };
+    // le pinyin se règle ici aussi (même réglage que « Masquer le pinyin » en haut), et reste choisi d'une fois sur l'autre
+    $('fPinyin').onclick = () => $('btnPinyin').click();
     [0, 1, 2, 3].forEach(n => { $('fNote' + n).onclick = () => noter(n); });
     document.addEventListener('keydown', e => {
       if (api.vueActive() !== 'cartes' || e.target.closest('input, textarea')) return;
@@ -250,7 +255,11 @@
     return {
       // en revenant sur l'onglet : on garde la carte en cours si elle est toujours dans le paquet choisi
       ouvrir() { segments(); if (courante && cartes().some(k => k.id === courante.k.id)) majCompteurs(); else { courante = null; suivante(); } },
-      rafraichir() { if (courante && !courante.revelee) afficher(); },
+      rafraichir() {
+        segments();
+        if (!courante) return;
+        if (courante.revelee) reveler(true); else afficher();
+      },
       resume() { const ids = cartes().map(k => k.id); return moteur.compteurs(ids, R.flashParJour); },
       moteur, cartes, courante: () => courante,
     };

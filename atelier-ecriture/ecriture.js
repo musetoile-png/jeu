@@ -167,19 +167,48 @@
   }
 
   // ---------- audio : voix du jeu, synthèse du navigateur en secours ----------
-  let audioCourant = null;
+  let audioCourant = null, enonce = null, voixZh = null, avisSilence = 0;
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  /* La voix de synthèse du téléphone (phrases sans enregistrement) : on choisit une voix chinoise explicitement.
+     Sur iPhone, elle est COUPÉE quand le téléphone est en mode silencieux (les enregistrements, eux, passent). */
+  function chercherVoix() {
+    try { const v = speechSynthesis.getVoices(); voixZh = v.find(x => /^zh[-_]CN/i.test(x.lang)) || v.find(x => /^(zh|cmn)/i.test(x.lang)) || null; return v.length; } catch (e) { return 0; }
+  }
+  if ('speechSynthesis' in window) { chercherVoix(); try { speechSynthesis.addEventListener('voiceschanged', chercherVoix); } catch (e) { speechSynthesis.onvoiceschanged = chercherVoix; } }
+  function avertir(texte, ms) {
+    let t = $('toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); t.onclick = () => { t.hidden = true; }; document.body.appendChild(t); }
+    t.textContent = texte; t.hidden = false; clearTimeout(avertir.minuteur);
+    avertir.minuteur = setTimeout(() => { t.hidden = true; }, ms || 4500);
+  }
+  // voix de la prof (IndexedDB) préchargées : sur iPhone, un son doit partir DANS le toucher, pas après une lecture de base
+  const urlsIdb = {};
+  function prechargerSons() {
+    const cles = new Set();
+    Object.values(PAR).forEach(d => { d.contextes.forEach(x => x.vo && x.vo.startsWith('idb:') && cles.add(x.vo.slice(4))); d.mots.forEach(m => m.vo && m.vo.startsWith('idb:') && cles.add(m.vo.slice(4))); });
+    cles.forEach(k => { if (!urlsIdb[k]) sonsDB.lire(k).then(b => { if (b) urlsIdb[k] = URL.createObjectURL(b); }).catch(() => {}); });
+  }
   function jouer(vo, texte, vitesse, quoi) {
     if (audioCourant) { audioCourant.pause(); audioCourant = null; }
     journal.ajouter({ evenement: 'ecoute', mode: vueActive, caractere: (etat && etat.c) || '', detail: (quoi || '') + ':' + (vo || 'synthese') + (vitesse && vitesse < 1 ? ':lent' : '') });
     const synthese = () => {
-      if (!('speechSynthesis' in window) || !texte) return;
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(texte); u.lang = 'zh-CN'; u.rate = (vitesse || 1) * 0.85; speechSynthesis.speak(u);
+      if (!('speechSynthesis' in window) || !texte) return avertir('Pas de voix pour cette phrase sur cet appareil.');
+      const nb = chercherVoix();
+      if (nb && !voixZh) return avertir('Cet appareil n\'a pas de voix chinoise installée : la phrase ne peut pas être lue.');
+      // annuler puis parler aussitôt fait taire la voix sur iPhone : on n'annule que si elle parle déjà
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(texte); u.lang = 'zh-CN'; if (voixZh) u.voice = voixZh; u.rate = (vitesse || 1) * 0.85;
+      u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') avertir('La voix du téléphone n\'a pas pu lire la phrase (' + e.error + ').'); };
+      enonce = u;  // garder une référence : sinon certains navigateurs coupent la voix en route
+      speechSynthesis.speak(u);
+      if (IOS && avisSilence < 3) { avisSilence++; avertir('Cette phrase n\'a pas d\'enregistrement : c\'est la voix de l\'iPhone. Si tu n\'entends rien, enlève le mode silencieux (bouton sur le côté).', 6000); }
     };
     if (!vo) return synthese();
     const lancer = url => { const a = new Audio(url); a.playbackRate = vitesse || 1; audioCourant = a; a.play().catch(synthese); };
     if (vo.startsWith('idb:')) {
-      sonsDB.lire(vo.slice(4)).then(b => b ? lancer(URL.createObjectURL(b)) : synthese()).catch(synthese);
+      const k = vo.slice(4);
+      if (urlsIdb[k]) return lancer(urlsIdb[k]);
+      sonsDB.lire(k).then(b => { if (!b) return synthese(); urlsIdb[k] = URL.createObjectURL(b); lancer(urlsIdb[k]); }).catch(synthese);
       return;
     }
     lancer(VO + vo + '.mp3');
@@ -292,7 +321,7 @@
     $('contexte').innerHTML = `<div class="zh">${htmlContexte(x.zh, d.c, revele)}</div>${revele && R.pinyin && x.py ? '<div class="fr" style="color:var(--cinabre)">' + x.py + '</div>' : ''}<div class="fr">${revele ? x.fr : x.fr.split(d.c).join('＿')}</div>${x.paquet ? '<div class="aide">' + x.paquet + '</div>' : ''}
       <div class="boutons" style="margin-top:6px"><button class="btn son discret" id="btnPhrase" type="button">Phrase</button>
       ${d.contextes.length > 1 ? '<button class="btn discret" id="btnAutre" type="button">Autre phrase</button>' : ''}</div>`;
-    const bp = $('btnPhrase'); if (bp) bp.onclick = () => jouer(x.vo, x.zh, 1, 'phrase');
+    const bp = $('btnPhrase'); if (bp && !x.vo) bp.textContent = 'Phrase (voix du téléphone)'; if (bp) bp.onclick = () => jouer(x.vo, x.zh, 1, 'phrase');
     const ba = $('btnAutre'); if (ba) ba.onclick = () => {
       const avant = etat.ctx.zh; let essai = 0;
       do { etat.ctx = moteur.choisirContexte(etat.c, d.contextes).ctx; } while (etat.ctx.zh === avant && ++essai < 8);
@@ -916,6 +945,7 @@
   let vueActive = 'accueil', flash = null;
   function montrerVue(v, sansRelance) {
     if (!$('vue-' + v)) v = 'accueil';
+    prechargerSons();   // après un import, les nouvelles voix de la prof
     vueActive = v;
     document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.vue === v)));
     ['accueil', 'cartes', 'reviser', 'dictee', 'carnet', 'journal'].forEach(x => { $('vue-' + x).hidden = x !== v; });
@@ -964,6 +994,7 @@
   });
 
   majReglages();
+  prechargerSons();
   const mode = new URLSearchParams(location.search).get('mode');
   montrerVue({ ecriture: 'reviser', flashcards: 'cartes', cartes: 'cartes', dictee: 'dictee', carnet: 'carnet', journal: 'journal' }[mode] || 'accueil');
   window.__atelier = { moteur, journal, get PAR() { return PAR; }, liste, construirePaquet: () => construirePaquet(), etat: () => etat, dic: () => dic, R, flash: () => flash }; // pour les tests

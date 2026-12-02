@@ -9,6 +9,12 @@ En ligne : https://musetoile-png.github.io/jeu/atelier-ecriture/ (téléphone, t
 4. **Carnet** : les caractères du paquet, de l'encre pâle (jamais écrit) à l'encre noire (maîtrisé : 3 réussites et 3 contextes). Choix du paquet (HSK 1, 2, 3, autres, ajoutés), réglages (tolérance, nouveaux par jour, épaisseur du trait), import Excel.
 5. **Journal** : un événement par geste (tracé, écoute, indice, ordre montré, pinyin…), avec erreurs par trait, durée, contexte déjà vu ou nouveau, doigt/stylet/souris. Export CSV (séparateur `;`, s'ouvre dans Excel) ou JSON, avec un pseudonyme d'élève.
 
+## Voix du téléphone et pinyin des cartes (v1.1, retour de Manu du 2 décembre, iPhone + Chrome)
+- **Phrases sans enregistrement** (32 phrases du premier prototype, ex. 欢迎下次再来！, et les phrases des cours sans voix) : lues par la voix de synthèse du téléphone. Sur iPhone, cette voix est **coupée en mode silencieux** (les enregistrements, eux, passent). Le bouton l'annonce (« Phrase (voix du téléphone) ») et un message le dit sur iPhone ; message aussi quand l'appareil n'a pas de voix chinoise ou quand la lecture échoue. Voix chinoise choisie explicitement ; plus d'« annuler puis parler » (qui faisait taire la voix sur iOS).
+- **Voix de la prof** (paquets Anki, IndexedDB) : préchargées, pour partir dans le toucher (exigence de Safari).
+- **Flashcards** : bouton « Pinyin : affiché / masqué » (même réglage que « Masquer le pinyin », gardé d'une fois sur l'autre). Masqué : la carte montre « Voir le pinyin » au verso.
+- À faire (accord de Manu) : enregistrer les 32 phrases du prototype avec ElevenLabs.
+
 ## Accueil et flashcards (v1.0, demande de Manu du 1er décembre)
 - **Accueil** : à l'ouverture, deux grands choix, « 写 Écrire les caractères » et « 卡 Flashcards », avec ce qui attend aujourd'hui. Le titre ramène à l'accueil. Liens directs : `?mode=ecriture`, `?mode=flashcards` (aussi `dictee`, `carnet`, `journal`).
 - **Flashcards** (`flashcards.js`, onglet « Cartes ») : même paquet que l'écriture (Carnet, ordre du cours), mais **répétition espacée à part** (`flash_srs_v1`) : reconnaître et écrire sont deux voies distinctes. Chaque sens de carte a la sienne.
