@@ -16,7 +16,7 @@ En ligne : https://musetoile-png.github.io/jeu/atelier-ecriture/ (téléphone, t
   - les 32 phrases du prototype utilisées comme contextes (`at_xxxxxx`, table dans `sources/voix-phrases.json`).
 - Fichiers dans `assets/audio/vo/zh/`, ramenés à −17 LUFS, mono 44,1 kHz, 64 kb/s (même réglage que les voix du jeu).
 - `sources/construire.py` donne la voix `at_*` aussi aux phrases du jeu qui n'en avaient pas, si le mp3 existe.
-- Résultat : 1044 contextes sur 1046 ont une voix enregistrée. Ces phrases se lisent donc même en mode silencieux sur iPhone. Seul reste sans voix : « 你叫什么名字? ».
+- Résultat : 76 phrases enregistrées. Ces phrases se lisent donc même en mode silencieux sur iPhone. La ponctuation demi-chasse (?, !, ,) est mise en pleine chasse ; les doublons qui ne différaient que par elle sont fusionnés, avec leur voix. Résultat : toutes les phrases d'exemple (1044) ont une voix enregistrée.
 
 ## Familles de caractères (v1.3, demande de Manu du 3 décembre)
 - Constat de Manu : « quand un caractère apparaît dans une autre combinaison, je ne le reconnais pas » (护照 → 保护, 护士 ; 飞机 → 手机, 机场 ; 电话). → `familles.js` + `donnees/familles.js`.

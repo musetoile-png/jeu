@@ -51,6 +51,8 @@ def voix(code):
             return v
     return ''
 
+PONCT = str.maketrans({'?': '？', '!': '！', ',': '，', ';': '；', ':': '：'})
+
 def parcourir(o, scene):
     if isinstance(o, dict):
         if isinstance(o.get('line'), list) and o.get('ok') is not False and not o.get('errorType'):
@@ -58,10 +60,17 @@ def parcourir(o, scene):
             fr = (o.get('gloss') or {}).get('fr', '')
             # didascalies du jeu entre parenthèses qui citent du chinois : on les retire (elles donneraient la réponse)
             fr = re.sub(r'\s*\([^)]*[\u3400-\u9fff][^)]*\)\s*', ' ', fr).strip()
+            # ponctuation chinoise pleine chasse partout : « 你叫什么名字? » et « 你叫什么名字？ » sont la même phrase
+            zh = (zh or '').translate(PONCT)
+            vo = voix(o.get('vo'))
+            if zh in vues and vo:
+                for x in phrases:  # doublon : on garde la voix si la première version n'en avait pas
+                    if x['zh'] == zh and not x['vo']:
+                        x['vo'] = vo
             if zh and fr and zh not in vues and sum(han(c) for c in zh) >= 2:
                 vues.add(zh)
                 ids = [t[1] for t in o['line'] if t[0] == 'w']
-                phrases.append({'zh': zh, 'fr': fr, 'vo': voix(o.get('vo')), 'scene': scene, 'mots': ids})
+                phrases.append({'zh': zh, 'fr': fr, 'vo': vo, 'scene': scene, 'mots': ids})
         for v in o.values():
             parcourir(v, scene)
     elif isinstance(o, list):
