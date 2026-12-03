@@ -191,15 +191,24 @@
       if (ex.e >= 3 && !ex.rejoue) seq.erreurs34 += ex.erreurs;
       api.journal.ajouter({ evenement: 'phrase', mode: 'phrase_' + ex.e, caractere: seq.m.id, erreurs: ex.erreurs, duree_ms: Date.now() - ex.debut, detail: texte(p), resultat: ex.erreurs === 0 ? 'parfait' : ex.erreurs <= 2 ? 'bien' : 'a_revoir', pinyin_visible: R.pinyin });
       api.jouer(p.vo, texte(p), 1, 'phrase');
-      $('pBilan').innerHTML = `<div class="zh">${esc(texte(p))}</div><div class="py">${esc(p.py.filter(Boolean).join(' '))}</div>
+      ex.voirPy = false;
+      $('pBilan').innerHTML = `<div class="zh">${esc(texte(p))}</div><div id="pBilanPy"></div>
         <div class="p-note">${ex.erreurs === 0 ? 'Parfait, du premier coup.' : ex.erreurs <= 2 ? 'Bien : ' + ex.erreurs + ' erreur' + (ex.erreurs > 1 ? 's' : '') + '.' : ex.erreurs + ' erreurs : ce moule reviendra bientôt.'}</div>
         <div class="boutons"><button class="btn son discret petit" id="pReecouter" type="button">Écouter</button><button class="btn discret petit" id="pLent" type="button">Plus lent</button></div>`;
+      majBilanPy();
       $('pBilan').hidden = false; $('pAide').hidden = true; $('pEncore').hidden = false; $('pSuite').hidden = false;
       $('pReecouter').onclick = () => api.jouer(p.vo, texte(p), 1, 'phrase');
       $('pLent').onclick = () => api.jouer(p.vo, texte(p), 0.72, 'phrase');
       $('pSuite').focus({ preventScroll: true });
       // « Encore » rejoue la même phrase : entraînement libre, non compté
       $('pEncore').onclick = () => { const e = ex.e, c = document.querySelector('.p-consigne').textContent; exercice(p, e, c); seq.ex.rejoue = true; };
+    }
+    // pinyin de la phrase finie : suit le réglage de l'élève ; masqué → petit bouton « Voir le pinyin » pour cette phrase seulement
+    function majBilanPy() {
+      const ex = seq && seq.ex, z = $('pBilanPy'); if (!ex || !z) return;
+      const py = esc(ex.p.py.filter(Boolean).join(' '));
+      z.innerHTML = (R.pinyin || ex.voirPy) ? `<div class="py">${py}</div>` : '<button class="btn discret petit" id="pVoirPy" type="button">Voir le pinyin</button>';
+      if ($('pVoirPy')) $('pVoirPy').onclick = () => { ex.voirPy = true; majBilanPy(); api.journal.ajouter({ evenement: 'pinyin_phrase', mode: 'phrase_' + ex.e, caractere: seq.m.id, detail: texte(ex.p) }); };
     }
     function suivant() {
       seq.i++;
@@ -213,7 +222,10 @@
 
     return {
       ouvrir() { if (!seq) demarrer(); else majCompteurs(); },
-      rafraichir() { if (seq && seq.ex && !seq.ex.fini && seq.etapes[seq.i] > 1) dessiner(); else if (seq && seq.etapes[seq.i] === 1) etape(); },
+      rafraichir() {
+        if (seq && seq.ex && seq.etapes[seq.i] > 1) { dessiner(); if (seq.ex.fini) { seq.ex.voirPy = false; majBilanPy(); } }
+        else if (seq && seq.etapes[seq.i] === 1) etape();
+      },
       resume() { return moteur.compteurs(MOULES); },
       moteur, seq: () => seq, liste,
     };

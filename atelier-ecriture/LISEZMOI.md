@@ -9,6 +9,12 @@ En ligne : https://musetoile-png.github.io/jeu/atelier-ecriture/ (téléphone, t
 4. **Carnet** : les caractères du paquet, de l'encre pâle (jamais écrit) à l'encre noire (maîtrisé : 3 réussites et 3 contextes). Choix du paquet (HSK 1, 2, 3, autres, ajoutés), réglages (tolérance, nouveaux par jour, épaisseur du trait), import Excel.
 5. **Journal** : un événement par geste (tracé, écoute, indice, ordre montré, pinyin…), avec erreurs par trait, durée, contexte déjà vu ou nouveau, doigt/stylet/souris. Export CSV (séparateur `;`, s'ouvre dans Excel) ou JSON, avec un pseudonyme d'élève.
 
+## Pinyin au choix partout (v1.5, retour de Manu du 3 décembre)
+
+- « Faire des phrases » : à la fin d'un exercice, même juste, le pinyin suit le réglage de l'élève. Quand il est masqué, un petit bouton « Voir le pinyin » le montre pour cette phrase seulement.
+- Le bouton du haut « Afficher / Masquer le pinyin » agit aussitôt, y compris sur un exercice fini.
+- Même règle dans « Familles », étape ② (deviner le sens).
+
 ## Voix enregistrées des phrases (v1.4, 3 décembre)
 
 - 76 phrases ont maintenant une vraie voix (ElevenLabs, voix « Bobo » du jeu, modèle eleven_v4), au lieu de la voix du téléphone :

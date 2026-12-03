@@ -152,11 +152,12 @@
       $('fmZone').innerHTML = `${ariane()}<div class="feuille fm-devine">
         <div class="p-consigne">Tu connais ${esc(f.c)} (${esc(f.noyau.split(/[,;(]/)[0])}). Mot ${seq.q + 1} sur ${seq.adeviner.length} :</div>
         <div class="fm-mot-grand hz">${surligne(m.zh, f.c)}</div>
-        ${R.pinyin ? `<div class="py" style="text-align:center">${esc(m.py)}</div>` : ''}
+        <div id="fmPy" style="text-align:center"></div>
         <div class="boutons"><button class="btn son discret petit" id="fmEcouter" type="button">Écouter</button></div>
         <div class="fm-choix">${choix.map(x => `<button type="button" class="btn fm-rep" data-fr="${esc(x)}">${esc(x)}</button>`).join('')}</div>
         <div class="fm-ex" id="fmEx" hidden></div>
         <div class="boutons"><button class="btn principal" id="fmSuite" type="button" hidden>Suite</button></div></div>`;
+      seq.mot = m; seq.voirPy = false; majPyMot();
       $('fmEcouter').onclick = () => ecouter(m.zh);
       let rate = 0;
       document.querySelectorAll('.fm-rep').forEach(b => b.onclick = () => {
@@ -169,6 +170,13 @@
         } else { rate++; b.classList.add('faux'); b.disabled = true; }
       });
       $('fmSuite').onclick = () => { seq.q++; if (seq.q < seq.adeviner.length) devine(); else { seq.q = 0; suivant(); } };
+    }
+
+    // pinyin du mot à deviner : suit le réglage de l'élève ; masqué → « Voir le pinyin » pour ce mot seulement
+    function majPyMot() {
+      const z = $('fmPy'); if (!z || !seq || !seq.mot) return;
+      z.innerHTML = (R.pinyin || seq.voirPy) ? `<div class="py">${esc(seq.mot.py)}</div>` : '<button class="btn discret petit" id="fmVoirPy" type="button">Voir le pinyin</button>';
+      if ($('fmVoirPy')) $('fmVoirPy').onclick = () => { seq.voirPy = true; majPyMot(); };
     }
 
     // ③ le point commun : quel caractère, puis quel sens
@@ -224,7 +232,7 @@
 
     return {
       ouvrir() { if (!seq) demarrer(); else majCompteurs(); },
-      rafraichir() { if (seq && seq.etapes[seq.i] === 1) carteFamille(); },
+      rafraichir() { if (seq && seq.etapes[seq.i] === 1) carteFamille(); else if (seq && $('fmPy')) { seq.voirPy = false; majPyMot(); } },
       resume() { return moteur.compteurs(TOUTES); },
       liste, moteur, seq: () => seq, familles,
     };
