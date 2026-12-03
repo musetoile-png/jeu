@@ -128,6 +128,7 @@ for f in sorted(glob.glob(os.path.join(ATELIER, 'sources', 'brouillons', '*.json
         e['mnemo'] = v.get('m') or e.get('mnemo', '')
 for c, e in histoires.items():
     e['statut'] = 'brouillon' if (e.get('histoire') or e.get('mnemo')) else ''
+VOIX_PHRASES = json.load(open(os.path.join(ATELIER, 'sources', 'voix-phrases.json'), encoding='utf-8'))
 for c, v in json.load(open(os.path.join(ATELIER, 'sources', 'histoires-validees.json'))).items():
     e = histoires.setdefault(c, {'pinyin': '', 'sens': '', 'histoire': '', 'mnemo': '', 'contextes': []})
     e['histoire'] = v.get('h') or e['histoire']; e['mnemo'] = v.get('m') or e['mnemo']; e['statut'] = 'validé'
@@ -172,7 +173,11 @@ for c in ordre:
     for s in histoires.get(c, {}).get('contextes', []):
         zh, _, fr = s.partition('|')
         if zh not in [x['zh'] for x in ctx]:
-            ctx.append({'zh': zh, 'fr': fr, 'vo': '', 'scene': ''})
+            # phrases du prototype : voix enregistrée à part (sources/voix-phrases.json, clips at_*), seulement si le mp3 existe
+            cle = VOIX_PHRASES.get(zh, '')
+            vo = cle if cle and os.path.exists(os.path.join(RACINE, 'assets/audio/vo/zh', cle + '.mp3')) else ''
+            ctx.append({'zh': zh, 'fr': fr, 'vo': vo, 'scene': ''})
+    ctx.sort(key=lambda p: (not p['vo'], len(p['zh'])))
     py = PINYIN_FORCE.get(c, py)
     sortie.append({
         'c': c, 'pinyin': py, 'statut': histoires.get(c, {}).get('statut', ''), 'sens': sens, 'niveau': niveau, 'source': 'jeu' if d['mots'] else 'prototype',
