@@ -9,6 +9,15 @@ En ligne : https://musetoile-png.github.io/jeu/atelier-ecriture/ (téléphone, t
 4. **Carnet** : les caractères du paquet, de l'encre pâle (jamais écrit) à l'encre noire (maîtrisé : 3 réussites et 3 contextes). Choix du paquet (HSK 1, 2, 3, autres, ajoutés), réglages (tolérance, nouveaux par jour, épaisseur du trait), import Excel.
 5. **Journal** : un événement par geste (tracé, écoute, indice, ordre montré, pinyin…), avec erreurs par trait, durée, contexte déjà vu ou nouveau, doigt/stylet/souris. Export CSV (séparateur `;`, s'ouvre dans Excel) ou JSON, avec un pseudonyme d'élève.
 
+## Voix enregistrées des phrases (v1.4, 3 décembre)
+
+- 76 phrases ont maintenant une vraie voix (ElevenLabs, voix « Bobo » du jeu, modèle eleven_v4), au lieu de la voix du téléphone :
+  - les 44 phrases des moules (`ph_<moule>_<n>`, `ph_<moule>_d<n>`) ;
+  - les 32 phrases du prototype utilisées comme contextes (`at_xxxxxx`, table dans `sources/voix-phrases.json`).
+- Fichiers dans `assets/audio/vo/zh/`, ramenés à −17 LUFS, mono 44,1 kHz, 64 kb/s (même réglage que les voix du jeu).
+- `sources/construire.py` donne la voix `at_*` aussi aux phrases du jeu qui n'en avaient pas, si le mp3 existe.
+- Résultat : 1044 contextes sur 1046 ont une voix enregistrée. Ces phrases se lisent donc même en mode silencieux sur iPhone. Seul reste sans voix : « 你叫什么名字? ».
+
 ## Familles de caractères (v1.3, demande de Manu du 3 décembre)
 - Constat de Manu : « quand un caractère apparaît dans une autre combinaison, je ne le reconnais pas » (护照 → 保护, 护士 ; 飞机 → 手机, 机场 ; 电话). → `familles.js` + `donnees/familles.js`.
 - **31 familles** (护 照 机 电 场 口 手 车 票 国 人 学 生 名 字 飞 门 外 中 语 说 话 出 间 问 请 客 后 前 行 打), 163 mots tirés de la liste HSK 2021 niveaux 1-4 (pinyin vérifiés contre la liste), sens noyau, petite étymologie, explication morceau par morceau ; **pièges** signalés ⚠ quand le sens ne se devine pas (机会, 人口, 手续, 生气, 专门, 小说, 照顾, 银行 háng). Brouillon à faire relire par Nuwa.

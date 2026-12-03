@@ -168,14 +168,16 @@ for c in ordre:
         sens = ' · '.join(f"dans {m['target']} ({m['gloss'].get('fr', '')})" for m in mots[:2])
     niveaux = [NIV[m['level']] for m in mots if m.get('level') in NIV]
     niveau = min(niveaux) if niveaux else hsk_niv.get(c, 0)
-    ctx = [{'zh': p['zh'], 'fr': p['fr'], 'vo': p['vo'], 'scene': p['scene']} for p in phrases if c in p['zh']]
+    def voix_atelier(zh):
+        # phrases du prototype : voix enregistrée à part (sources/voix-phrases.json, clips at_*), seulement si le mp3 existe
+        cle = VOIX_PHRASES.get(zh, '')
+        return cle if cle and os.path.exists(os.path.join(RACINE, 'assets/audio/vo/zh', cle + '.mp3')) else ''
+    ctx = [{'zh': p['zh'], 'fr': p['fr'], 'vo': p['vo'] or voix_atelier(p['zh']), 'scene': p['scene']} for p in phrases if c in p['zh']]
     ctx.sort(key=lambda p: (not p['vo'], len(p['zh'])))
     for s in histoires.get(c, {}).get('contextes', []):
         zh, _, fr = s.partition('|')
         if zh not in [x['zh'] for x in ctx]:
-            # phrases du prototype : voix enregistrée à part (sources/voix-phrases.json, clips at_*), seulement si le mp3 existe
-            cle = VOIX_PHRASES.get(zh, '')
-            vo = cle if cle and os.path.exists(os.path.join(RACINE, 'assets/audio/vo/zh', cle + '.mp3')) else ''
+            vo = voix_atelier(zh)
             ctx.append({'zh': zh, 'fr': fr, 'vo': vo, 'scene': ''})
     ctx.sort(key=lambda p: (not p['vo'], len(p['zh'])))
     py = PINYIN_FORCE.get(c, py)
