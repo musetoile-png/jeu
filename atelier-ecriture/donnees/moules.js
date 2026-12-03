@@ -9,11 +9,12 @@ window.MOULES = [
   {
     id: 'zhao', titre: 'Je cherche…', schema: [{ t: '我' }, { t: '找' }, { slot: 'quelque chose / quelqu\'un' }],
     regle: '找 zhǎo = chercher. On met simplement ce qu\'on cherche après : 我找 + chose.',
+    attention: '我的 wǒ de = mon · 他的 tā de = son (à lui) · 她的 tā de = son (à elle). Sans 的, 找朋友 reste vague : « chercher un ami, des amis ».',
     exemples: [
       { zh: ['我', '找', '洗手间', '。'], py: ['wǒ', 'zhǎo', 'xǐshǒujiān', ''], fr: 'Je cherche les toilettes.', faux: ['在'], vo: 'ph_zhao_1' },
       { zh: ['我', '找', '行李', '。'], py: ['wǒ', 'zhǎo', 'xíngli', ''], fr: 'Je cherche mes bagages.', faux: ['是'], vo: 'ph_zhao_2' },
       { zh: ['我', '找', '我的', '手机', '。'], py: ['wǒ', 'zhǎo', 'wǒ de', 'shǒujī', ''], fr: 'Je cherche mon téléphone.', faux: ['你的', '在'], vo: 'ph_zhao_3' },
-      { zh: ['马克', '找', '朋友', '。'], py: ['Mǎkè', 'zhǎo', 'péngyou', ''], fr: 'Marc cherche son ami.', faux: ['给'], vo: 'ph_zhao_4' },
+      { zh: ['马克', '找', '他的', '朋友', '。'], py: ['Mǎkè', 'zhǎo', 'tā de', 'péngyou', ''], fr: 'Marc cherche son ami.', faux: ['我的', '给'], vo: 'ph_zhao_4b' },
     ],
     defis: [
       { zh: ['我', '找', '出口', '。'], py: ['wǒ', 'zhǎo', 'chūkǒu', ''], fr: 'Je cherche la sortie.', faux: ['在', '哪儿'], vo: 'ph_zhao_d1' },
@@ -82,11 +83,11 @@ window.MOULES = [
     exemples: [
       { zh: ['我', '想', '喝', '水', '。'], py: ['wǒ', 'xiǎng', 'hē', 'shuǐ', ''], fr: 'Je voudrais boire de l\'eau.', faux: ['觉得'], vo: 'ph_xiang_1' },
       { zh: ['我', '想', '去', '上海', '。'], py: ['wǒ', 'xiǎng', 'qù', 'Shànghǎi', ''], fr: 'Je voudrais aller à Shanghai.', faux: ['在'], vo: 'ph_xiang_2' },
-      { zh: ['马克', '想', '给', '朋友', '打电话', '。'], py: ['Mǎkè', 'xiǎng', 'gěi', 'péngyou', 'dǎ diànhuà', ''], fr: 'Marc voudrait téléphoner à son ami.', faux: ['觉得'], vo: 'ph_xiang_3' },
+      { zh: ['马克', '想', '给', '朋友', '打电话', '。'], py: ['Mǎkè', 'xiǎng', 'gěi', 'péngyou', 'dǎ diànhuà', ''], fr: 'Marc voudrait téléphoner à un ami.', faux: ['觉得'], vo: 'ph_xiang_3' },
     ],
     defis: [
       { zh: ['我', '想', '去', '洗手间', '。'], py: ['wǒ', 'xiǎng', 'qù', 'xǐshǒujiān', ''], fr: 'Je voudrais aller aux toilettes.', faux: ['觉得', '在'], vo: 'ph_xiang_d1' },
-      { zh: ['我', '想', '给', '朋友', '打电话', '。'], py: ['wǒ', 'xiǎng', 'gěi', 'péngyou', 'dǎ diànhuà', ''], fr: 'Je voudrais téléphoner à mon ami.', faux: ['觉得', '找'], vo: 'ph_xiang_d2' },
+      { zh: ['我', '想', '给', '朋友', '打电话', '。'], py: ['wǒ', 'xiǎng', 'gěi', 'péngyou', 'dǎ diànhuà', ''], fr: 'Je voudrais téléphoner à un ami.', faux: ['觉得', '找'], vo: 'ph_xiang_d2' },
     ],
   },
   {
