@@ -9,6 +9,14 @@ En ligne : https://musetoile-png.github.io/jeu/atelier-ecriture/ (téléphone, t
 4. **Carnet** : les caractères du paquet, de l'encre pâle (jamais écrit) à l'encre noire (maîtrisé : 3 réussites et 3 contextes). Choix du paquet (HSK 1, 2, 3, autres, ajoutés), réglages (tolérance, nouveaux par jour, épaisseur du trait), import Excel.
 5. **Journal** : un événement par geste (tracé, écoute, indice, ordre montré, pinyin…), avec erreurs par trait, durée, contexte déjà vu ou nouveau, doigt/stylet/souris. Export CSV (séparateur `;`, s'ouvre dans Excel) ou JSON, avec un pseudonyme d'élève.
 
+## Familles de caractères (v1.3, demande de Manu du 3 décembre)
+- Constat de Manu : « quand un caractère apparaît dans une autre combinaison, je ne le reconnais pas » (护照 → 保护, 护士 ; 飞机 → 手机, 机场 ; 电话). → `familles.js` + `donnees/familles.js`.
+- **31 familles** (护 照 机 电 场 口 手 车 票 国 人 学 生 名 字 飞 门 外 中 语 说 话 出 间 问 请 客 后 前 行 打), 163 mots tirés de la liste HSK 2021 niveaux 1-4 (pinyin vérifiés contre la liste), sens noyau, petite étymologie, explication morceau par morceau ; **pièges** signalés ⚠ quand le sens ne se devine pas (机会, 人口, 手续, 生气, 专门, 小说, 照顾, 银行 háng). Brouillon à faire relire par Nuwa.
+- Ordre : les familles des caractères du paquet choisi d'abord (ordre du cours de Nua : 护 照 请 名 字 国…), puis les autres.
+- Séance : ① **la famille** (le caractère au centre ; mots où il est devant / derrière ; encre noire = mot déjà rencontré dans le jeu ou le cours, pâle = nouveau ; toucher = voix + explication) · ② **devine le sens** de 3 mots (nouveaux d'abord, 3 choix, explication) · ③ **le point commun** (3 mots : quel caractère partagent-ils ? puis que veut-il dire ? + rappel des pièges).
+- Répétition espacée par famille (`familles_srs_v1`), mêmes règles que les moules ; 2 nouvelles par jour ; « Toutes les familles » pour ouvrir celle qu'on veut. Journal : `famille_carte`, `famille_devine`, `famille_commun`, `famille_fin`.
+- Voix des mots : clip du jeu s'il existe, sinon voix du téléphone.
+
 ## Faire des phrases (v1.2, demande de Manu du 3 décembre)
 - Constat de Manu : « quand Nua me demande comment on dit “je cherche les toilettes, je pense qu'elles sont derrière la porte”, je ne sais plus comment on fait ». → module `phrases.js` + `donnees/moules.js`.
 - **10 moules** tirés des structures de la leçon 1 (À l'aéroport) : 我找… · …在哪儿？/这儿/那儿 · …在[repère]后面/前面/里/外面 · 我觉得… · 请给我… · 我想+verbe · 我叫…/你叫什么名字？ · …吗？/不是 · 会说… · 坐…去…. Phrases d'exemple écrites pour l'atelier (le cours de la prof reste sur l'appareil), brouillon à faire relire par Nuwa. 44 phrases, pinyin par étiquette (tel qu'on le prononce : 不是 bú shì, 一瓶 yì píng).
@@ -78,6 +86,7 @@ Carnet → « Choisir un fichier » → le `.apkg` exporté d'Anki. Tout se pass
 
 ## Fichiers
 - `index.html` + `ecriture.js` : la page.
+- `familles.js` + `donnees/familles.js` : « Familles » (le caractère voyage), répétition espacée `familles_srs_v1`.
 - `phrases.js` + `donnees/moules.js` : « Faire des phrases » (moules, étiquettes, répétition espacée `phrases_srs_v1`).
 - `flashcards.js` : flashcards (moteur de révision sans DOM + interface), répétition espacée à part (`flash_srs_v1`).
 - `moteur-ecriture.js` : répétition espacée de l'écriture + journal, sans DOM — à réutiliser tel quel dans le jeu (le « pinceau »).

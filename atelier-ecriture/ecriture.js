@@ -221,7 +221,7 @@
     $('pinyin').classList.toggle('cache', !R.pinyin && !(etat && etat.fini));
   }
   $('btnPinyin').onclick = () => {
-    R.pinyin = !R.pinyin; sauverR(); majPinyin(); if (flash) flash.rafraichir(); if (phrases) phrases.rafraichir();
+    R.pinyin = !R.pinyin; sauverR(); majPinyin(); if (flash) flash.rafraichir(); if (phrases) phrases.rafraichir(); if (familles) familles.rafraichir();
     journal.ajouter({ evenement: 'pinyin', mode: vueActive, caractere: (etat && etat.c) || '', pinyin_visible: R.pinyin });
   };
 
@@ -942,17 +942,18 @@
   $('eleve').oninput = e => { R.eleve = e.target.value.trim(); sauverR(); };
 
   // ---------- navigation ----------
-  let vueActive = 'accueil', flash = null, phrases = null;
+  let vueActive = 'accueil', flash = null, phrases = null, familles = null;
   function montrerVue(v, sansRelance) {
     if (!$('vue-' + v)) v = 'accueil';
     prechargerSons();   // après un import, les nouvelles voix de la prof
     vueActive = v;
     document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.vue === v)));
-    ['accueil', 'cartes', 'phrases', 'reviser', 'dictee', 'carnet', 'journal'].forEach(x => { $('vue-' + x).hidden = x !== v; });
+    ['accueil', 'cartes', 'phrases', 'familles', 'reviser', 'dictee', 'carnet', 'journal'].forEach(x => { $('vue-' + x).hidden = x !== v; });
     $('btnPinyin').hidden = v === 'accueil';
     if (v === 'accueil') majAccueil();
     if (v === 'cartes' && flash) flash.ouvrir();
     if (v === 'phrases' && phrases) phrases.ouvrir();
+    if (v === 'familles' && familles) familles.ouvrir();
     try { history.replaceState(null, '', v === 'accueil' ? location.pathname : '?mode=' + ({ reviser: 'ecriture', cartes: 'flashcards' }[v] || v)); } catch (e) { /* page locale */ }
     if (v === 'carnet') majCarnet();
     if (v === 'journal') majJournal();
@@ -979,12 +980,14 @@
     const dues = l.filter(c => S[c] && S[c].vu && S[c].etape === 3 && S[c].due <= t).length;
     const nv = Math.max(0, R.parJour - moteur.nouveauxDuJour());
     $('etatEcrire').textContent = (dues ? dues + ' à réviser · ' : '') + nv + ' nouveaux';
+    if (familles) { const n = familles.resume(); $('etatFamilles').textContent = (n.dues ? n.dues + ' à réviser · ' : '') + n.vues + ' / ' + n.total + ' familles vues'; }
     if (phrases) { const n = phrases.resume(); $('etatPhrases').textContent = (n.dus ? n.dus + ' à réviser · ' : '') + n.vus + ' / ' + n.total + ' moules vus'; }
     if (flash) { const n = flash.resume(), tot = n.revisions + n.apprentissage; $('etatCartes').textContent = (tot ? tot + ' à revoir · ' : '') + n.nouvelles + ' nouvelles'; }
   }
   $('choixEcrire').onclick = () => montrerVue('reviser');
   $('choixCartes').onclick = () => montrerVue('cartes');
   $('choixPhrases').onclick = () => montrerVue('phrases');
+  $('choixFamilles').onclick = () => montrerVue('familles');
   document.querySelector('header h1').onclick = () => montrerVue('accueil');
   flash = Flashcards.installer({
     R, stock, sauverR, journal, jouer, htmlHistoire, liste, montrerVue,
@@ -998,10 +1001,12 @@
 
   phrases = Phrases.installer({ R, stock, sauverR, journal, jouer, montrerVue, vueActive: () => vueActive });
   $('pTous').onclick = () => phrases.liste();
+  familles = Familles.installer({ R, stock, sauverR, journal, jouer, liste, get PAR() { return PAR; } });
+  $('fmTous').onclick = () => familles.liste();
 
   majReglages();
   prechargerSons();
   const mode = new URLSearchParams(location.search).get('mode');
-  montrerVue({ ecriture: 'reviser', flashcards: 'cartes', cartes: 'cartes', phrases: 'phrases', dictee: 'dictee', carnet: 'carnet', journal: 'journal' }[mode] || 'accueil');
-  window.__atelier = { moteur, journal, get PAR() { return PAR; }, liste, construirePaquet: () => construirePaquet(), etat: () => etat, dic: () => dic, R, flash: () => flash, phrases: () => phrases }; // pour les tests
+  montrerVue({ ecriture: 'reviser', flashcards: 'cartes', cartes: 'cartes', phrases: 'phrases', familles: 'familles', dictee: 'dictee', carnet: 'carnet', journal: 'journal' }[mode] || 'accueil');
+  window.__atelier = { moteur, journal, get PAR() { return PAR; }, liste, construirePaquet: () => construirePaquet(), etat: () => etat, dic: () => dic, R, flash: () => flash, phrases: () => phrases, familles: () => familles }; // pour les tests
 })();
