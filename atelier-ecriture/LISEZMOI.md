@@ -9,6 +9,15 @@ En ligne : https://musetoile-png.github.io/jeu/atelier-ecriture/ (téléphone, t
 4. **Carnet** : les caractères du paquet, de l'encre pâle (jamais écrit) à l'encre noire (maîtrisé : 3 réussites et 3 contextes). Choix du paquet (HSK 1, 2, 3, autres, ajoutés), réglages (tolérance, nouveaux par jour, épaisseur du trait), import Excel.
 5. **Journal** : un événement par geste (tracé, écoute, indice, ordre montré, pinyin…), avec erreurs par trait, durée, contexte déjà vu ou nouveau, doigt/stylet/souris. Export CSV (séparateur `;`, s'ouvre dans Excel) ou JSON, avec un pseudonyme d'élève.
 
+## Faire des phrases (v1.2, demande de Manu du 3 décembre)
+- Constat de Manu : « quand Nua me demande comment on dit “je cherche les toilettes, je pense qu'elles sont derrière la porte”, je ne sais plus comment on fait ». → module `phrases.js` + `donnees/moules.js`.
+- **10 moules** tirés des structures de la leçon 1 (À l'aéroport) : 我找… · …在哪儿？/这儿/那儿 · …在[repère]后面/前面/里/外面 · 我觉得… · 请给我… · 我想+verbe · 我叫…/你叫什么名字？ · …吗？/不是 · 会说… · 坐…去…. Phrases d'exemple écrites pour l'atelier (le cours de la prof reste sur l'appareil), brouillon à faire relire par Nuwa. 44 phrases, pinyin par étiquette (tel qu'on le prononce : 不是 bú shì, 一瓶 yì píng).
+- **4 étapes**, comme l'écriture : ① comprendre (schéma du moule, règle, « attention », exemples écoutables) · ② ranger les étiquettes d'un exemple entendu · ③ changer (autre phrase, sans l'entendre avant) · ④ de tête (défi en français, plus de pièges ; certains défis mêlent deux moules déjà vus, ex. 我找洗手间。我觉得洗手间在门后面。).
+- On **touche** les étiquettes dans l'ordre (rien à glisser). Erreur : l'étiquette tremble ; 2 erreurs sur la même place : la bonne s'allume ; « Je ne sais pas » la pose (compte 2 erreurs). Ponctuation posée toute seule. Les pièges ont aussi leur pinyin.
+- Répétition espacée par moule (`phrases_srs_v1`) : nouveau → 4 étapes ; révision → étapes 3 et 4. Notes sur les erreurs des étapes 3-4 : 0 → ×2,5 (3 j min.), 1-2 → ×1,2, plus → revient dans 10 min. 2 nouveaux moules par jour (« Un moule de plus »). « ↻ Encore » = entraînement libre non compté. « Tous les moules » : ouvrir n'importe lequel.
+- Voix : clés `ph_<moule>_<n>` (ElevenLabs, voix Bobo) ; tant que le mp3 manque, voix du téléphone.
+- Journal : `phrase_moule`, `phrase` (mode `phrase_2..4`, erreurs, durée, résultat), `phrase_aide`, `phrase_fin` (prochain intervalle).
+
 ## Voix du téléphone et pinyin des cartes (v1.1, retour de Manu du 2 décembre, iPhone + Chrome)
 - **Phrases sans enregistrement** (32 phrases du premier prototype, ex. 欢迎下次再来！, et les phrases des cours sans voix) : lues par la voix de synthèse du téléphone. Sur iPhone, cette voix est **coupée en mode silencieux** (les enregistrements, eux, passent). Le bouton l'annonce (« Phrase (voix du téléphone) ») et un message le dit sur iPhone ; message aussi quand l'appareil n'a pas de voix chinoise ou quand la lecture échoue. Voix chinoise choisie explicitement ; plus d'« annuler puis parler » (qui faisait taire la voix sur iOS).
 - **Voix de la prof** (paquets Anki, IndexedDB) : préchargées, pour partir dans le toucher (exigence de Safari).
@@ -69,6 +78,7 @@ Carnet → « Choisir un fichier » → le `.apkg` exporté d'Anki. Tout se pass
 
 ## Fichiers
 - `index.html` + `ecriture.js` : la page.
+- `phrases.js` + `donnees/moules.js` : « Faire des phrases » (moules, étiquettes, répétition espacée `phrases_srs_v1`).
 - `flashcards.js` : flashcards (moteur de révision sans DOM + interface), répétition espacée à part (`flash_srs_v1`).
 - `moteur-ecriture.js` : répétition espacée de l'écriture + journal, sans DOM — à réutiliser tel quel dans le jeu (le « pinceau »).
 - `donnees/caracteres.js` : **généré** par `sources/construire.py` à partir de `src/content/languages/zh/lexicon.json` et des scènes des paquets (phrases justes seulement, avec traduction et voix). Relancer le script après chaque ajout au lexique.

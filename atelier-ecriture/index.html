@@ -28,8 +28,8 @@ h1 .han { font-family: var(--police-han); color: var(--cinabre); margin-right: 6
 h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--encre-douce); margin: 0 0 8px; font-weight: 600; }
 
 /* Onglets : quatre gros boutons, toujours au même endroit */
-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-nav button { font: inherit; font-size: .95rem; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--trait);
+nav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+nav button { font: inherit; font-size: .85rem; padding: 8px 2px; border-radius: 12px; border: 1px solid var(--trait);
   background: var(--feuille); color: var(--encre); cursor: pointer; min-height: 44px; }
 nav button[aria-selected="true"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
 [hidden] { display: none !important; }
@@ -179,6 +179,43 @@ h1 { cursor: pointer; }
 #fNote3 { border-color: #2b62b0; color: #2b62b0; }
 .f-reglages { display: grid; gap: 8px; }
 .f-reglages .segments button { min-height: 40px; padding: 6px 12px; }
+
+/* ===== Faire des phrases ===== */
+.choix.phrases { border-color: var(--ocre); }
+.choix.phrases .sym { color: var(--ocre); }
+.p-etapes { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0 0 8px; font-size: .78rem; flex-wrap: wrap; }
+.p-etapes li { padding: 4px 8px; border-radius: 999px; border: 1px solid var(--trait); color: var(--encre-douce); }
+.p-etapes li.actif { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+.p-etapes li.fait { border-color: var(--jade); color: var(--jade); }
+.p-schema { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 4px 0; }
+.p-schema.grand { font-size: 1.25rem; margin: 10px 0; }
+.p-fixe { font-family: var(--police-han); font-size: 1.4em; }
+.p-slot { border: 2px dashed var(--ocre); color: var(--ocre); border-radius: 10px; padding: 2px 8px; font-size: .8em; }
+.p-titre { font-weight: 700; font-size: 1.15rem; text-align: center; }
+.p-attention { background: #fff6e0; border-left: 4px solid var(--ocre); padding: 6px 10px; border-radius: 6px; }
+.p-ex { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--trait); }
+.p-ex .zh, .p-bilan .zh { font-family: var(--police-han); font-size: 1.5rem; }
+.p-ex .py, .p-bilan .py { color: var(--cinabre); }
+.p-ex .fr { color: var(--encre-douce); }
+.p-consigne { text-align: center; color: var(--encre-douce); font-size: .9rem; }
+.p-fr { text-align: center; font-weight: 600; font-size: 1.2rem; margin: 6px 0; }
+.p-ligne-rep { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: flex-end; min-height: 64px; padding: 10px 0; border-bottom: 2px solid var(--trait); }
+.p-vide { width: 46px; height: 50px; border: 2px dashed var(--trait); border-radius: 10px; }
+.p-vide.actif { border-color: var(--encre); }
+.p-ponct { font-family: var(--police-han); font-size: 1.6rem; }
+.p-tas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 14px 0; }
+.p-etiq { font-family: var(--police-han); font-size: 1.6rem; min-width: 52px; min-height: 56px; padding: 4px 10px; border-radius: 12px;
+  border: 2px solid var(--encre); background: #fff; color: var(--encre); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.p-etiq small { font-family: inherit; font-size: .72rem; color: var(--cinabre); }
+.p-etiq.pose { border-color: var(--jade); background: #eef7f2; cursor: default; }
+.p-etiq.indice { border-color: var(--ocre); box-shadow: 0 0 0 4px rgba(200,140,30,.35); }
+.p-etiq.tremble { animation: tremble .35s; border-color: var(--cinabre); }
+@keyframes tremble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.p-bilan { text-align: center; padding: 8px 0; }
+.p-note { font-weight: 600; margin: 4px 0; }
+.p-ligne { display: grid; grid-template-columns: 1fr; gap: 2px; width: 100%; text-align: left; font: inherit; background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 10px; margin: 6px 0; cursor: pointer; }
+.p-ligne .p-schema { justify-content: flex-start; }
+.p-ligne small { color: var(--encre-douce); }
 </style>
 </head>
 <body>
@@ -191,6 +228,7 @@ h1 { cursor: pointer; }
   <nav role="tablist">
     <button role="tab" data-vue="reviser" aria-selected="false">Écrire</button>
     <button role="tab" data-vue="cartes" aria-selected="false">Cartes</button>
+    <button role="tab" data-vue="phrases" aria-selected="false">Phrases</button>
     <button role="tab" data-vue="dictee" aria-selected="false">Dictée</button>
     <button role="tab" data-vue="carnet" aria-selected="false">Carnet</button>
     <button role="tab" data-vue="journal" aria-selected="false">Journal</button>
@@ -209,7 +247,12 @@ h1 { cursor: pointer; }
       <span class="quoi">Reconnaître : on voit la carte, on retourne, on dit si on savait.</span>
       <span class="etat" id="etatCartes"></span>
     </button>
-    <p class="aide" style="text-align:center">Les deux révisions utilisent le même paquet (Carnet) mais se suivent à part : reconnaître un caractère et savoir l'écrire, ce n'est pas pareil.</p>
+    <button class="choix phrases" id="choixPhrases" type="button">
+      <span class="sym">句</span><span class="titre">Faire des phrases</span>
+      <span class="quoi">Des moules de phrases à remplir, étiquette par étiquette : 我找… · …在哪儿？ · 我觉得…</span>
+      <span class="etat" id="etatPhrases"></span>
+    </button>
+    <p class="aide" style="text-align:center">Les révisions utilisent le même paquet (Carnet) mais se suivent à part : reconnaître un caractère et savoir l'écrire, ce n'est pas pareil.</p>
   </section>
 
   <!-- ===== Flashcards ===== -->
@@ -246,6 +289,13 @@ h1 { cursor: pointer; }
       <button class="btn discret petit" id="fSon" type="button" aria-pressed="true">Son automatique : oui</button>
       <p class="aide">Le paquet se choisit dans le Carnet (niveaux HSK, cours importés). Clavier : espace pour retourner, 1 à 4 pour répondre. Chaque sens a sa propre révision.</p>
     </details>
+  </section>
+
+  <!-- ===== Phrases ===== -->
+  <section class="vue" id="vue-phrases" hidden>
+    <div class="fc-haut"><div class="fc-compteurs" id="pCompteurs"></div>
+      <button class="btn discret petit" id="pTous" type="button">Tous les moules</button></div>
+    <div id="pZone"></div>
   </section>
 
   <!-- ===== Réviser ===== -->
@@ -361,7 +411,7 @@ h1 { cursor: pointer; }
     </div>
   </section>
 
-  <footer>千里 Mille li · Atelier d'écriture v1.1 · tracé : <a href="https://github.com/chanind/hanzi-writer">Hanzi Writer</a> (MIT) · import Anki : sql.js, fflate, fzstd (MIT) · données de traits : Make Me a Hanzi, <a href="traits/ARPHICPL.TXT">licence Arphic</a></footer>
+  <footer>千里 Mille li · Atelier d'écriture v1.2 · tracé : <a href="https://github.com/chanind/hanzi-writer">Hanzi Writer</a> (MIT) · import Anki : sql.js, fflate, fzstd (MIT) · données de traits : Make Me a Hanzi, <a href="traits/ARPHICPL.TXT">licence Arphic</a></footer>
 </div>
 
 <script src="lib/hanzi-writer.min.js"></script>
@@ -371,7 +421,9 @@ h1 { cursor: pointer; }
 <script src="diagnostic-traits.js"></script>
 <script src="import-anki.js"></script>
 <script src="import-word.js"></script>
+<script src="donnees/moules.js"></script>
 <script src="flashcards.js"></script>
+<script src="phrases.js"></script>
 <script src="ecriture.js"></script>
 </body>
 </html>
